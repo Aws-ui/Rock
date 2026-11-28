@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore gym routines and keep track of your training with Rock Strength Club.">
+<title>Rock Strength Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap nav"><a class="brand" href="#top">ROCK<span>.</span> <small>STRENGTH CLUB</small></a><nav aria-label="Main navigation"><a href="#workouts">Workouts</a><a href="#log">Training log</a></nav></div></header>
+<main id="top">
+<section class="hero"><div class="wrap">
+<p class="eyebrow">ROCK STRENGTH CLUB</p>
+<h1>PUT IN<br>THE <em>WORK.</em></h1>
+<p>Find your next gym session, build a routine, and keep track of the work you put in.</p>
+<a class="button" href="#workouts">Explore workouts</a>
+</div></section>
+<section id="workouts" class="wrap section">
+<p class="eyebrow">THE TRAINING FLOOR</p>
+<h2>FIND YOUR WORKOUT.</h2>
+<div class="cards">
+<details><summary><span class="label">BEGINNER · 3 DAYS / WEEK</span><strong>Full Body</strong><span>Practice the basics with a rest day between sessions.</span><b>View routine</b></summary><div class="routine"><p>Repeat this session on three nonconsecutive days.</p><ul><li>Goblet squat · 2 × 8–12</li><li>Dumbbell bench press · 2 × 8–12</li><li>Seated cable row · 2 × 8–12</li><li>Plank · 2 × 20–30 sec</li></ul></div></details>
+<details><summary><span class="label">INTERMEDIATE · 4 DAYS / WEEK</span><strong>Upper / Lower</strong><span>Alternate upper and lower body work across the week.</span><b>View routine</b></summary><div class="routine"><p><strong>Mon / Thu · Upper</strong> Bench press, lat pulldown, seated cable row. 3 × 8–12 each.</p><p><strong>Tue / Fri · Lower</strong> Leg press, Romanian deadlift, calf raise. 3 × 8–12 each.</p></div></details>
+<details><summary><span class="label">ALL LEVELS · 2 DAYS / WEEK</span><strong>Conditioning</strong><span>Build endurance at a pace you can sustain.</span><b>View routine</b></summary><div class="routine"><p>Use a bike, treadmill, or rowing machine. Start with 5 easy minutes, build to 15–25 minutes at a pace where you can still speak, then cool down for 5 minutes.</p></div></details>
+</div>
+</section>
+<section id="log" class="log section"><div class="wrap log-grid">
+<div><p class="eyebrow">YOUR PROGRESS</p><h2>LOG THE WORK.</h2><p>Record a completed workout. Your sessions are saved on this device.</p><ul id="sessions" aria-label="Saved workouts"></ul><p id="status" role="status"></p></div>
+<form id="session-form">
+<label for="routine">Workout</label><select name="routine" id="routine" required><option value="">Choose a routine</option><option>Full Body</option><option>Upper / Lower</option><option>Conditioning</option><option>My own workout</option></select>
+<label for="date">Date</label><input type="date" name="date" id="date" required>
+<label for="minutes">Duration in minutes</label><input type="number" name="minutes" id="minutes" min="1" max="1440" placeholder="45" required>
+<button class="button" type="submit">Save workout</button>
+</form>
+</div></section>
+</main>
+<footer class="wrap"><a class="brand" href="#top">ROCK<span>.</span></a><p>Strength Club</p></footer>
+</body>
+</html>
