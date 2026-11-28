@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find an approved salon, choose a service, and book your appointment with Rock Salon.">
+  <meta name="theme-color" content="#fffaf8">
+  <title>Rock Salon | Book your next salon visit</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#home" aria-label="Rock Salon home">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="currentColor"/>
+          <path d="M13 28V12h6.7a4.4 4.4 0 0 1 0 8.8H13m5.5 0L24 28m5.5-16v9m-4.5-4.5h9" stroke="#fff8f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Rock<span class="brand-accent">Salon</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#salons" data-nav="home" aria-current="page">Find a salon</a>
+        <a class="nav-portal" href="#owner" data-nav="owner">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 21h16M6 21V10m12 11V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 21v-6h4v6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Salon owners</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="home-view">
+      <section class="hero shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Book your next<br> <em>salon visit.</em></h1>
+          <p class="hero-description">Explore approved salons, pick a service, and find a time that works for you.</p>
+          <a class="button primary hero-button" href="#salons">Explore salons</a>
+        </div>
+        <div class="hero-image" aria-hidden="true"></div>
+      </section>
+
+      <section id="salons" class="shell directory" aria-labelledby="directory-title" tabindex="-1">
+        <div class="directory-header">
+          <h2 id="directory-title">Find a salon</h2>
+          <label class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.25" stroke="currentColor" stroke-width="1.7"/><path d="m15.4 15.4 4.35 4.35" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span class="visually-hidden">Search by salon name, location, or service</span>
+            <input type="search" id="salon-search" placeholder="Search by salon or location" maxlength="100">
+          </label>
+        </div>
+        <div id="directory-results" class="salon-grid" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section id="owner-view" class="shell portal" hidden aria-labelledby="owner-title">
+      <div class="portal-heading">
+        <h1 id="owner-title">Your salon dashboard</h1>
+        <p>Register your salon, track its approval, and manage services and bookings.</p>
+      </div>
+      <div id="owner-content"></div>
+    </section>
+
+    <section id="admin-view" class="shell portal" hidden aria-labelledby="admin-title">
+      <div class="portal-heading">
+        <h1 id="admin-title">Salon approvals</h1>
+        <p>Review owner registrations and approve salons for the public directory.</p>
+      </div>
+      <div id="admin-content"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand footer-brand" href="#home" aria-label="Rock Salon home">Rock<span class="brand-accent">Salon</span></a>
+      <nav aria-label="Footer navigation">
+        <a href="#salons">Find a salon</a>
+        <a href="#owner">Salon owners</a>
+        <a href="#admin">Admin sign-in</a>
+      </nav>
+    </div>
+  </footer>
+
+  <dialog id="booking-dialog" aria-labelledby="booking-title">
+    <div class="dialog-top">
+      <h2 id="booking-title">Salon appointment</h2>
+      <button class="icon-button" type="button" id="booking-close" aria-label="Close booking">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="booking-form" class="stack">
+      <div class="form-row">
+        <label>Service<select name="serviceId" required></select></label>
+        <label>Appointment date<input type="date" name="date" required></label>
+      </div>
+      <fieldset class="slot-fieldset">
+        <legend>Available times <span class="muted">(IST)</span></legend>
+        <p id="slot-message" class="field-message" aria-live="polite"></p>
+        <div id="booking-slots" class="slot-grid"></div>
+      </fieldset>
+      <div class="form-row">
+        <label>Your name<input name="customerName" required minlength="2" maxlength="100" autocomplete="name"></label>
+        <label>Phone number<input name="customerPhone" type="tel" required minlength="7" maxlength="30" autocomplete="tel"></label>
+      </div>
+      <p id="booking-message" class="form-message" role="status" hidden></p>
+      <button class="button primary" type="submit" disabled>Confirm appointment</button>
+    </form>
+    <div id="booking-confirmation" class="stack" hidden aria-live="polite"></div>
+  </dialog>
+
+  <template id="empty-icon">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 21h16M6 21V10m12 11V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 21v-6h4v6" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </template>
+</body>
+</html>
