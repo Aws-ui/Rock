@@ -133,14 +133,20 @@ export function createStore(filename) {
     CREATE INDEX IF NOT EXISTS bookings_by_salon_date ON bookings(salon_id, date, start_minute);
   `);
 
-  const serviceList = db.prepare('SELECT id, name, duration, price FROM services WHERE salon_id = ? ORDER BY id');
+  if (!db.prepare("PRAGMA table_info(bookings)").all().some(c => c.name === "status")) {
+    db.exec("ALTER TABLE bookings ADD COLUMN status TEXT NOT NULL DEFAULT 'confirmed' CHECK(status IN ('confirmed','cancelled','completed'))");
+  }
+  if (!db.prepare("PRAGMA table_info(services)").all().some(c => c.name === "active")) {
+    db.exec("ALTER TABLE services ADD COLUMN active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))");
+  }
+  const serviceList = db.prepare('SELECT id, name, duration, price FROM services WHERE salon_id = ? AND active = 1 ORDER BY id');
   const ownedSalon = db.prepare('SELECT id, name, location, phone, status FROM salons WHERE owner_id = ?');
   const approvedService = db.prepare(`
     SELECT services.id, services.name, services.duration, salons.name AS salonName
     FROM services JOIN salons ON salons.id = services.salon_id
-    WHERE salons.status = 'approved' AND salons.id = ? AND services.id = ?
+    WHERE salons.status = 'approved' AND salons.id = ? AND services.id = ? AND services.active = 1
   `);
-  const bookingsForDay = db.prepare('SELECT start_minute, end_minute FROM bookings WHERE salon_id = ? AND date = ?');
+  const bookingsForDay = db.prepare("SELECT start_minute, end_minute FROM bookings WHERE salon_id = ? AND date = ? AND status != 'cancelled'");
 
   function getService(salonId, serviceId) {
     const service = approvedService.get(salonId, serviceId);
@@ -160,7 +166,7 @@ export function createStore(filename) {
     `).all();
     const services = db.prepare(`
       SELECT services.salon_id AS salonId, services.id, services.name, services.duration, services.price
-      FROM services JOIN salons ON salons.id = services.salon_id WHERE salons.status = 'approved' ORDER BY services.id
+      FROM services JOIN salons ON salons.id = services.salon_id WHERE salons.status = 'approved' AND services.active = 1 ORDER BY services.id
     `).all();
     const bySalon = new Map(approved.map(salon => [salon.id, []]));
     for (const { salonId, ...service } of services) bySalon.get(salonId)?.push(service);
@@ -198,7 +204,7 @@ export function createStore(filename) {
       if (!isFuture(date, start)) throw new HttpError(409, 'That time has passed. Choose another slot.');
       const end = start + service.duration;
       const existing = db.prepare(`
-        SELECT 1 FROM bookings WHERE salon_id = ? AND date = ? AND start_minute < ? AND end_minute > ? LIMIT 1
+        SELECT 1 FROM bookings WHERE salon_id = ? AND date = ? AND status != 'cancelled' AND start_minute < ? AND end_minute > ? LIMIT 1
       `).get(salonId, date, end, start);
       if (existing) throw new HttpError(409, 'That slot is already booked. Choose another time.');
       const result = db.prepare(`
@@ -216,7 +222,7 @@ export function createStore(filename) {
   function owner(userId) {
     const salon = getOwnedSalon(userId);
     const bookings = db.prepare(`
-      SELECT bookings.id, bookings.date, bookings.start_minute, bookings.customer_name AS customerName,
+      SELECT bookings.id, bookings.date, bookings.status, bookings.start_minute, bookings.customer_name AS customerName,
         bookings.customer_phone AS customerPhone, services.name AS serviceName
       FROM bookings JOIN services ON services.id = bookings.service_id
       WHERE bookings.salon_id = ? ORDER BY bookings.date DESC, bookings.start_minute DESC, bookings.id DESC
@@ -258,5 +264,25 @@ export function createStore(filename) {
     }
   }
 
-  return { db, salons, slots, book, owner, addService, adminSalons, approve };
+  function updateService(userId, serviceId, body) {
+    const salon = getOwnedSalon(userId);
+    if (salon.status !== 'approved') throw new HttpError(403, 'Salon not approved.');
+    if (!db.prepare('SELECT id FROM services WHERE id = ? AND salon_id = ? AND active = 1').get(serviceId, salon.id)) throw new HttpError(404, 'Service not found.');
+    if (body.active === false) {
+      db.prepare('UPDATE services SET active = 0 WHERE id = ? AND salon_id = ?').run(serviceId, salon.id);
+      return;
+    }
+    const name = text(body.name, 'a service name', 2, 80);
+    const { duration, price } = body;
+    if (!durations.includes(duration) || !Number.isInteger(price) || price < 0 || price > 1000000) throw new HttpError(400, 'Invalid duration or price.');
+    if (db.prepare('SELECT 1 FROM services WHERE salon_id = ? AND name = ? AND id != ?').get(salon.id, name, serviceId)) throw new HttpError(409, 'Service name already exists.');
+    db.prepare('UPDATE services SET name = ?, duration = ?, price = ? WHERE id = ? AND salon_id = ?').run(name, duration, price, serviceId, salon.id);
+  }
+  function updateBooking(userId, bookingId, body) {
+    const salon = getOwnedSalon(userId);
+    if (!['cancelled','completed'].includes(body.status)) throw new HttpError(400, 'Invalid booking status.');
+    const result = db.prepare("UPDATE bookings SET status = ? WHERE id = ? AND salon_id = ? AND status = 'confirmed'").run(body.status, bookingId, salon.id);
+    if (!result.changes) throw new HttpError(409, 'Booking unavailable or already closed.');
+  }
+  return { db, salons, slots, book, owner, addService, adminSalons, approve, updateService, updateBooking };
 }
