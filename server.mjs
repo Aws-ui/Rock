@@ -68,6 +68,16 @@ async function api(request, response, url) {
       break;
   }
 
+  const ownerAction = /^\/api\/owner\/(services|bookings)\/(\d+)$/.exec(path);
+  if (method === 'POST' && ownerAction) {
+    const user = auth.requireRole(request, 'owner');
+    const body = await readJson(request);
+    const target = id(ownerAction[2], 'record');
+    if (ownerAction[1] === 'services') store.updateService(user.id, target, body);
+    else store.updateBooking(user.id, target, body);
+    return sendJson(response, 200, {});
+  }
+
   const slotRoute = /^\/api\/salons\/(\d+)\/slots$/.exec(path);
   if (method === 'GET' && slotRoute) {
     const salonId = id(slotRoute[1], 'salon');
