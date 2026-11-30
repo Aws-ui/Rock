@@ -250,15 +250,36 @@ function showConfirmation(booking) {
   bookingForm.hidden = true;
   confirmation.hidden = false;
   $("#booking-title").textContent = "Appointment confirmed";
-  const heading = element("p", "", "Your visit at " + booking.salonName + " has been booked.");
-  const summary = element("div", "confirmation-summary");
-  summary.append(
-    element("strong", "", booking.serviceName),
-    element("p", "", displayDate(booking.date) + " · " + displayTime(booking.time) + " IST"),
-    element("p", "muted", "Booking reference #" + booking.id)
-  );
+
+  const card = element("article", "appointment-card");
+  card.setAttribute("aria-label", "Appointment card");
+  const header = element("header", "ticket-header");
+  header.append(element("span", "ticket-wordmark", "Rock Salon"), element("span", "", "Appointment card"));
+  const details = element("div", "ticket-details");
+  details.append(element("h3", "", booking.salonName), element("p", "ticket-service", booking.serviceName));
+  if (bookingSalon?.location) details.append(element("p", "ticket-location", bookingSalon.location));
+
+  const schedule = element("dl", "ticket-schedule");
+  for (const [label, value] of [
+    ["Date", displayDate(booking.date)],
+    ["Time", displayTime(booking.time) + " IST"]
+  ]) {
+    const field = element("div");
+    field.append(element("dt", "", label), element("dd", "", value));
+    schedule.append(field);
+  }
+  details.append(schedule);
+  const stub = element("footer", "ticket-stub");
+  stub.append(element("span", "", "Booking reference"), element("strong", "", "#" + booking.id));
+  card.append(header, details, stub);
+
+  const actions = element("div", "ticket-actions");
   const done = button("Done", "button primary", () => dialog.close());
-  confirmation.replaceChildren(heading, summary, done);
+  actions.append(
+    button("Print / Save PDF", "button secondary", () => window.print()),
+    done
+  );
+  confirmation.replaceChildren(card, actions);
   done.focus();
 }
 

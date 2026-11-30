@@ -1,0 +1,76 @@
+.appointment-card {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--rose-line);
+  border-radius: .85rem;
+  background: #fff9f2;
+  color: #351b30;
+}
+
+.ticket-header, .ticket-stub, .ticket-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  flex-wrap: wrap;
+}
+
+.ticket-header {
+  padding: .85rem 1.25rem;
+  color: #fff6ee;
+  background: #351b30;
+  font-size: .875rem;
+}
+.ticket-wordmark { font: italic 1.5rem/1 var(--heading); }
+.ticket-details { padding: 1.3rem 1.25rem; }
+.ticket-details h3 {
+  font: 500 clamp(1.65rem, 5vw, 2.25rem)/1.13 var(--heading);
+  letter-spacing: -.035em;
+}
+.ticket-service { margin-top: .45rem; font-weight: 600; }
+.ticket-location { margin-top: .15rem; color: var(--muted); }
+.ticket-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 2.4rem;
+  margin: 1.15rem 0 0;
+}
+.ticket-schedule dt, .ticket-stub span { color: var(--muted); font-size: .875rem; }
+.ticket-schedule dd { margin: .1rem 0 0; font-weight: 650; }
+.ticket-stub {
+  padding: .85rem 1.25rem;
+  border-top: 1px dashed #bc9da5;
+}
+.ticket-stub strong { font-family: ui-monospace, monospace; }
+.ticket-actions { justify-content: flex-end; }
+
+@media print {
+  body:has(#booking-dialog[open] #booking-confirmation:not([hidden])) {
+    display: block;
+    min-height: 0;
+    background: white;
+  }
+  body:has(#booking-dialog[open] #booking-confirmation:not([hidden])) > :not(#booking-dialog) {
+    display: none;
+  }
+  #booking-dialog[open]:has(#booking-confirmation:not([hidden])) {
+    position: static;
+    inset: auto;
+    width: min(100%, 35rem);
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0 auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: white;
+    box-shadow: none;
+  }
+  #booking-dialog:has(#booking-confirmation:not([hidden]))::backdrop { background: transparent; }
+  #booking-dialog:has(#booking-confirmation:not([hidden])) .dialog-top,
+  .ticket-actions { display: none; }
+  #booking-dialog[open] #booking-confirmation:not([hidden]) { padding: .35in; }
+  .appointment-card { break-inside: avoid; border-color: #555; }
+  .ticket-header { color: #351b30; background: transparent; border-bottom: 1px solid #888; }
+}

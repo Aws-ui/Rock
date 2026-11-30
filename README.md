@@ -2,6 +2,8 @@
 
 Rock Salon is a booking app for customers, salon owners and the administrator who reviews new salon registrations.
 
+![Rock Salon homepage with the Explore salons button](docs/homepage.jpg)
+
 ## Run locally
 
 Use Node.js 24 or later. The app uses Node's built-in HTTP server and SQLite.
@@ -23,7 +25,7 @@ Open [Rock Salon](http://localhost:3000). Use a separate browser profile or sign
 1. A salon owner opens the owner portal and registers an account with the salon's name, location and phone number. The salon starts pending review.
 2. The administrator signs in through the admin portal, reviews the application and approves the salon. Approved salons appear in the public directory.
 3. The owner adds services with a duration of 30, 60 or 90 minutes and a price in rupees. Service duration controls which appointments fit on the calendar.
-4. A customer chooses a salon, service, date and available time. They enter their name and phone number to book as a guest. The confirmation shows the booking reference, and the owner sees the appointment in their dashboard.
+4. A customer chooses a salon, service, date and available time. They enter their name and phone number to book as a guest. The appointment card shows the salon, service, time and booking reference. Customers can select **Print / Save PDF** to keep a copy. The owner sees the appointment in their dashboard.
 
 Slots start every 30 minutes between 09:00 and 18:00 India Standard Time. Each salon has a single appointment calendar. The server checks for overlapping bookings when it saves an appointment.
 
