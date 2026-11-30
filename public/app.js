@@ -443,6 +443,27 @@ function serviceList(services) {
   for (const service of services) {
     const entry = element("li");
     entry.append(element("strong", "", service.name), element("span", "muted", service.duration + " min · " + currency.format(service.price)));
+    const actions = element("div", "stack");
+    const edit = element("form", "stack");
+    edit.hidden = true;
+    const duration = element("select");
+    duration.name = "duration";
+    for (const n of [30,60,90]) duration.add(new Option(n + " min", String(n)));
+    duration.value = String(service.duration);
+    const output = statusMessage();
+    edit.append(field("Name", "name", {value:service.name,maxLength:80,minLength:2}), duration, field("Price", "price", {type:"number",value:String(service.price),min:0,max:1000000}), output, submitButton("Save changes"));
+    onSubmit(edit, output, async data => {
+      await api("/api/owner/services/" + service.id, {data:{name:data.name,duration:Number(data.duration),price:Number(data.price)}});
+      renderPortal("owner");
+    });
+    const remove = button("Deactivate", "button secondary", async () => {
+      if (!confirm("Hide this service from new bookings? Existing bookings remain.")) return;
+      remove.disabled = true;
+      try { await api("/api/owner/services/" + service.id, {data:{active:false}}); renderPortal("owner"); }
+      catch(error) { message(output, displayError(error)); edit.hidden=false; remove.disabled=false; }
+    });
+    actions.append(button("Edit", "button secondary", () => {edit.hidden = !edit.hidden;}), remove, edit);
+    entry.append(actions);
     list.append(entry);
   }
   return list;
@@ -496,7 +517,23 @@ function bookingsPanel(bookings) {
       element("p", "muted", time),
       element("p", "", booking.customerName + " · " + booking.customerPhone)
     );
-    entry.append(details, element("span", "muted", "#" + booking.id));
+    details.append(element("p", "muted", "Status: " + booking.status));
+    const actions = element("div", "stack");
+    actions.append(element("span", "muted", "#" + booking.id));
+    if (booking.status === "confirmed") {
+      const output = statusMessage();
+      for (const [label,status] of [["Complete","completed"],["Cancel","cancelled"]]) {
+        const action = button(label, "button secondary", async () => {
+          if (!confirm(label + " this appointment?")) return;
+          for (const b of actions.querySelectorAll("button")) b.disabled = true;
+          try { await api("/api/owner/bookings/" + booking.id, {data:{status}}); renderPortal("owner"); }
+          catch(error) { message(output,displayError(error)); for (const b of actions.querySelectorAll("button")) b.disabled=false; }
+        });
+        actions.append(action);
+      }
+      actions.append(output);
+    }
+    entry.append(details, actions);
     list.append(entry);
   }
   panel.append(list);
@@ -514,7 +551,9 @@ function renderOwner(target, { salon, services, bookings }) {
   }
   const content = element("div", "portal-content-grid");
   content.append(servicesPanel(services), bookingsPanel(bookings));
-  target.replaceChildren(overview, content);
+  const summary = element("section", "panel stack");
+  summary.append(element("h2", "", "Booking overview"), element("p", "", "Today: " + bookings.filter(b => b.date === todayInIndia() && b.status !== "cancelled").length + " · Upcoming: " + bookings.filter(b => b.status === "confirmed" && b.date >= todayInIndia()).length + " · Completed: " + bookings.filter(b => b.status === "completed").length + " · Cancelled: " + bookings.filter(b => b.status === "cancelled").length));
+  target.replaceChildren(overview, summary, content);
 }
 
 function adminCards(items, output) {
